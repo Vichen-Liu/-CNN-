@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>CNN 人脸识别系统</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <h1>CNN 人脸识别系统</h1>
+          <p>上传照片或使用浏览器摄像头进行识别与模型纠正</p>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat-chip">
+          <span>人物类别</span>
+          <strong id="peopleCount">--</strong>
+        </div>
+        <div class="stat-chip">
+          <span>训练图片</span>
+          <strong id="imageCount">--</strong>
+        </div>
+        <div class="stat-chip stat-model">
+          <span>识别模型</span>
+          <strong id="modelName">加载中</strong>
+        </div>
+        <button class="ghost-button" id="reloadButton" type="button">刷新模型</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel source-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="step-tag">01</span>
+            <h2>选择人脸图片</h2>
+          </div>
+          <span class="live-dot" id="cameraState">摄像头未开启</span>
+        </div>
+
+        <div class="camera-stage" id="cameraStage">
+          <video id="video" autoplay playsinline muted></video>
+          <canvas id="captureCanvas" hidden></canvas>
+          <div class="camera-placeholder" id="cameraPlaceholder">
+            <div class="face-outline" aria-hidden="true"></div>
+            <strong>开启摄像头或上传本地图片</strong>
+            <span>建议使用清晰、单人、正面的人脸照片</span>
+          </div>
+        </div>
+
+        <div class="source-actions">
+          <button class="primary-button" id="startCameraButton" type="button">
+            开启摄像头
+          </button>
+          <button class="secondary-button" id="captureButton" type="button" disabled>
+            拍照并识别
+          </button>
+          <label class="upload-button" for="fileInput">
+            上传图片
+            <input id="fileInput" type="file" accept="image/*">
+          </label>
+        </div>
+
+        <p class="privacy-note">
+          摄像头画面仅在当前浏览器中读取。点击“拍照并识别”后才会发送图片进行分析。
+        </p>
+      </section>
+
+      <section class="panel result-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="step-tag">02</span>
+            <h2>识别结果</h2>
+          </div>
+          <span class="result-state" id="resultState">等待图片</span>
+        </div>
+
+        <div class="empty-result" id="emptyResult">
+          <div class="empty-icon" aria-hidden="true">◎</div>
+          <h3>尚未识别</h3>
+          <p>上传图片或拍摄照片后，这里会显示人物名称、置信度和 Top-3 候选。</p>
+        </div>
+
+        <div class="result-content" id="resultContent" hidden>
+          <div class="preview-row">
+            <div class="preview-frame">
+              <img id="previewImage" alt="待识别图片预览">
+            </div>
+            <div class="prediction-block">
+              <span class="eyebrow">预测人物</span>
+              <h3 id="predictedClass">--</h3>
+              <div class="confidence-row">
+                <span>置信度</span>
+                <strong id="confidenceValue">--</strong>
+              </div>
+              <div class="confidence-track">
+                <div class="confidence-fill" id="confidenceFill"></div>
+              </div>
+              <p class="similarity-text" id="similarityText"></p>
+            </div>
+          </div>
+
+          <div class="ranking-section">
+            <h4>候选结果</h4>
+            <div class="ranking-list" id="rankingList"></div>
+          </div>
+
+          <div class="feedback-box">
+            <div class="feedback-copy">
+              <h4>模型纠正</h4>
+              <p>识别错误时选择正确人物，图片会自动保存到对应训练文件夹并立即更新模型。</p>
+            </div>
+            <div class="feedback-controls">
+              <select id="correctClass" aria-label="选择正确人物"></select>
+              <button class="feedback-button" id="feedbackButton" type="button">
+                确认纠正
+              </button>
+            </div>
+            <p class="feedback-status" id="feedbackStatus" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>OpenCV SFace CNN · YuNet 人脸检测</span>
+      <span>图片纠正后可直接用于后续重新训练</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="loading-layer" id="loadingLayer" hidden>
+    <div class="loader"></div>
+    <span id="loadingText">正在分析人脸...</span>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

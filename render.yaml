@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: cnn-face-recognition
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: FACE_UNKNOWN_THRESHOLD
+        value: "0.20"
